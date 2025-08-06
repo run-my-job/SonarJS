@@ -13,7 +13,7 @@ jobs:
   publish:
     permissions:
       id-token: write # required for SonarSource/vault-action-wrapper
-    runs-on: ubuntu-latest-large
+    runs-on: puzl-ubuntu-latest
     env:
       RELEASE_TAG: ${{ github.event.inputs.release_version }}
       NPM_REPOSITORY: "sonarsource-npm-public"
@@ -24,15 +24,18 @@ jobs:
         id: secrets
         uses: SonarSource/vault-action-wrapper@v3
         with:
-          secrets:
-            development/kv/data/repox url | repox_url;
-            development/artifactory/token/{REPO_OWNER_NAME_DASH}-qa-deployer access_token  | qa_deployer_access_token;
-            development/artifactory/token/{REPO_OWNER_NAME_DASH}-promoter access_token  | promoter_access_token;
-            development/kv/data/npmjs sonartech_npm_token  | npm_token;
+          secrets: development/kv/data/repox url | repox_url; 
+            development/artifactory/token/{REPO_OWNER_NAME_DASH}-qa-deployer 
+            access_token  | qa_deployer_access_token; 
+            development/artifactory/token/{REPO_OWNER_NAME_DASH}-promoter 
+            access_token  | promoter_access_token; development/kv/data/npmjs 
+            sonartech_npm_token  | npm_token;
       - name: Setup JFrog for deploy
-        uses: SonarSource/jfrog-setup-wrapper@e0f353c7f1bcc7b2f663063d72b5fec7948f6815 # 3.6.0
+        uses: 
+          SonarSource/jfrog-setup-wrapper@e0f353c7f1bcc7b2f663063d72b5fec7948f6815     # 3.6.0
         with:
-          jfrogAccessToken: ${{ fromJSON(steps.secrets.outputs.vault).qa_deployer_access_token }}
+          jfrogAccessToken: ${{ 
+            fromJSON(steps.secrets.outputs.vault).qa_deployer_access_token }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -54,7 +57,8 @@ jobs:
       - name: Promote npm package
         env:
           REPOX_URL: ${{ fromJSON(steps.secrets.outputs.vault).repox_url }}
-          PROMOTE_ACCESS_TOKEN: ${{ fromJSON(steps.secrets.outputs.vault).promoter_access_token }}
+          PROMOTE_ACCESS_TOKEN: ${{ 
+            fromJSON(steps.secrets.outputs.vault).promoter_access_token }}
         run: |
           jfrog config add repox --artifactory-url $REPOX_URL --access-token $PROMOTE_ACCESS_TOKEN
           jfrog config use repox
